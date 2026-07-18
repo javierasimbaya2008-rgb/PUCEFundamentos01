@@ -4,7 +4,6 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        // Variable de control para repetir el proceso
         boolean continuar = true;
 
         System.out.println("""
@@ -19,12 +18,20 @@ public class Main {
             String materiaPrerrequisito = "Fundamentos de Programación";
             double notaPrerrequisito = 0.0;
 
-            System.out.print("Ingrese el nombre del estudiante: ");
-            nombreEstudiante = scanner.nextLine();
+            while (true) {
+                System.out.print("Ingrese el nombre del estudiante: ");
+                nombreEstudiante = scanner.nextLine().trim();
 
-            // ------------------------------------------------------------------------------------------------
-            // VALIDACIÓN 1: ¿Es estudiante de reingreso o arrastre?
-            // ------------------------------------------------------------------------------------------------
+                if (nombreEstudiante.isEmpty()) {
+                    System.out.println("[ERROR] El nombre no puede estar vacío. Por favor, ingrese un nombre.");
+                } else if (nombreEstudiante.matches(".*\\d.*")) {
+                    System.out.println("[ERROR] El nombre no puede contener números. Por favor, ingrese un nombre válido.");
+                } else {
+                    break; // Nombre válido, salimos del bucle de validación
+                }
+            }
+
+            //Validacion
             String esReingresoONo = "";
             while (true) {
                 System.out.print("¿Es estudiante de reingreso o arrastre? (S/N): ");
@@ -40,9 +47,27 @@ public class Main {
 
             if (esReingresoONo.equalsIgnoreCase("S")) {
                 historialMaterias = new String[]{ materiaPrerrequisito };
-                System.out.print("Ingrese la nota final obtenida en '" + materiaPrerrequisito + "' (0-10): ");
-                String inputNota = scanner.nextLine();
-                notaPrerrequisito = Double.parseDouble(inputNota);
+
+
+                while (true) {
+                    System.out.print("Ingrese la nota final obtenida en '" + materiaPrerrequisito + "' (0-10): ");
+                    String inputNota = scanner.nextLine().trim();
+
+                    try {
+                        int notaEntera = Integer.parseInt(inputNota);
+
+
+                        if (notaEntera >= 0 && notaEntera <= 10) {
+                            notaPrerrequisito = (double) notaEntera;
+                            break;
+                        } else {
+                            System.out.println("[ERROR] La nota debe estar en el rango de 0 a 10.");
+                        }
+                    } catch (NumberFormatException e) {
+                        System.out.println("[ERROR] Ingrese únicamente números enteros. No se admiten decimales ni otros caracteres.");
+                    }
+                }
+
             } else {
                 System.out.println("-> Registrando como estudiante de Primer Semestre...");
                 historialMaterias = new String[0];
@@ -51,9 +76,6 @@ public class Main {
             System.out.println("\n--- MATERIA A SOLICITAR ---");
             System.out.println("Materia destino: [ Estructuras de Datos ] (Requisito: Haber aprobado Fundamentos con >= 7.0)");
 
-            // ------------------------------------------------------------------------------------------------
-            // VALIDACIÓN 2: ¿Desea solicitar el cupo para esta materia?
-            // ------------------------------------------------------------------------------------------------
             String solicitarCupo = "";
             while (true) {
                 System.out.print("¿Desea solicitar el cupo para esta materia? (S/N): ");
@@ -79,16 +101,15 @@ public class Main {
                         if (notaPrerrequisito >= 7.0) {
                             yield "MATRÍCULA APROBADA: Cumple con el prerrequisito.";
                         } else {
-                            yield "MATRÍCULA RECHAZADA: Reprobó el prerrequisito con " + notaPrerrequisito;
+                            yield "MATRÍCULA RECHAZADA: Reprobó el prerrequisito con " + (int)notaPrerrequisito;
                         }
                     }
-                    case "false" -> "MATRÍCULA RECHAZADA: No cuenta con el prerrequisito en su historial.";
+                    case "false" -> "MATRÍCULA RECHAZADA: No cuenta con el prerrequisito in su historial.";
                     default -> "Error del sistema.";
                 };
 
                 System.out.println("\n[RESULTADO]: " + resultadoMatricula);
 
-                // FASE 3: NUEVA REGLA DE NEGOCIO (Selección de Tutor Académico)
                 if (resultadoMatricula.contains("APROBADA") && notaPrerrequisito == 10.0) {
                     System.out.println("=".repeat(100));
                     System.out.println("¡Felicidades! Ha sido seleccionado como Tutor de Programación del PUCE TEC para este semestre.");
@@ -99,9 +120,7 @@ public class Main {
                 System.out.println("\nProceso de solicitud cancelado para este estudiante.");
             }
 
-            // ------------------------------------------------------------------------------------------------
-            // VALIDACIÓN 3: ¿Desea ingresar el nombre de otro estudiante?
-            // ------------------------------------------------------------------------------------------------
+
             System.out.println("\n" + "-".repeat(50));
             String respuesta = "";
             while (true) {
